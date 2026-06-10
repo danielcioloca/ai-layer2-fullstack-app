@@ -1,6 +1,7 @@
 package msg.onlineshopapi.integration;
 
 import msg.onlineshopapi.exception.OrderNotProcessableException;
+import msg.onlineshopapi.model.Address;
 import msg.onlineshopapi.model.Location;
 import msg.onlineshopapi.model.Order;
 import msg.onlineshopapi.model.OrderDetail;
@@ -140,6 +141,12 @@ class OrderServiceTest {
                 .build();
         Order order = Order.builder()
                 .orderDetails(new HashSet<>(Set.of(detail)))
+                .address(Address.builder()
+                        .country("Romania")
+                        .city("Cluj-Napoca")
+                        .county("Cluj")
+                        .streetAddress("Str. Test 123")
+                        .build())
                 .build();
 
         Order result = orderService.createOrder(order, user.getEmail());
@@ -167,6 +174,12 @@ class OrderServiceTest {
                 .build();
         Order order = Order.builder()
                 .orderDetails(new HashSet<>(Set.of(detail)))
+                .address(Address.builder()
+                        .country("Romania")
+                        .city("Cluj-Napoca")
+                        .county("Cluj")
+                        .streetAddress("Str. Test 123")
+                        .build())
                 .build();
 
         assertThatThrownBy(() -> orderService.createOrder(order, user.getEmail()))
@@ -211,6 +224,12 @@ class OrderServiceTest {
                 .build();
         Order order = Order.builder()
                 .orderDetails(new HashSet<>(Set.of(laptopDetail, mouseDetail)))
+                .address(Address.builder()
+                        .country("Romania")
+                        .city("Cluj-Napoca")
+                        .county("Cluj")
+                        .streetAddress("Str. Test 123")
+                        .build())
                 .build();
 
         Order result = orderService.createOrder(order, user.getEmail());
@@ -262,6 +281,12 @@ class OrderServiceTest {
                 .build();
         Order order = Order.builder()
                 .orderDetails(new HashSet<>(Set.of(laptopDetail, keyboardDetail)))
+                .address(Address.builder()
+                        .country("Romania")
+                        .city("Cluj-Napoca")
+                        .county("Cluj")
+                        .streetAddress("Str. Test 123")
+                        .build())
                 .build();
 
         assertThatThrownBy(() -> orderService.createOrder(order, user.getEmail()))
@@ -271,5 +296,27 @@ class OrderServiceTest {
         Stock unchangedKeyboardStock = stockRepository.findById(keyboardStockId).orElseThrow();
         assertThat(unchangedLaptopStock.getQuantity()).isEqualTo(10);
         assertThat(unchangedKeyboardStock.getQuantity()).isEqualTo(1);
+    }
+
+    @Test
+    void createOrder_throwsIllegalArgumentException_whenAddressIsMissing() {
+        stockRepository.save(Stock.builder()
+                .id(stockId)
+                .product(laptop)
+                .location(location)
+                .quantity(10)
+                .build());
+
+        OrderDetail detail = OrderDetail.builder()
+                .product(laptop)
+                .quantity(3)
+                .build();
+        Order order = Order.builder()
+                .orderDetails(new HashSet<>(Set.of(detail)))
+                .build();
+
+        assertThatThrownBy(() -> orderService.createOrder(order, user.getEmail()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Order address is required");
     }
 }

@@ -7,6 +7,7 @@ import {
     signal
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { take } from 'rxjs';
 import { CartService } from '../../../services/cart.service';
 import { ProductService } from '../../../../products/services/product.service';
@@ -16,6 +17,7 @@ import { CartItemRowComponent } from '../../views/cart-item-row/cart-item-row.co
 import { CartSummaryComponent } from '../../views/cart-summary/cart-summary.component';
 import { AppNavRoutes } from '../../../../../core/config/constants/navigation.constants';
 import { NotificationsService } from '../../../../../core/services/notifications.service';
+import { AddressDto } from '../../../../../core/types/dtos/location.dto';
 import {
     buildProductsById,
     calculateCartSubtotal,
@@ -24,7 +26,7 @@ import {
 
 @Component({
     selector: 'app-cart-overview-page',
-    imports: [SpinnerComponent, CartItemRowComponent, CartSummaryComponent, RouterLink],
+    imports: [SpinnerComponent, CartItemRowComponent, CartSummaryComponent, RouterLink, FormsModule],
     templateUrl: './cart-overview-page.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -54,6 +56,22 @@ export class CartOverviewPageComponent implements OnInit {
 
     readonly itemCount = this.cartService.totalItems;
 
+    addressForm: AddressDto = {
+        country: '',
+        city: '',
+        county: '',
+        streetAddress: ''
+    };
+
+    isAddressComplete(): boolean {
+        return (
+            this.addressForm.country.trim() !== '' &&
+            this.addressForm.city.trim() !== '' &&
+            this.addressForm.county.trim() !== '' &&
+            this.addressForm.streetAddress.trim() !== ''
+        );
+    }
+
     ngOnInit(): void {
         this.productService.loadAll().pipe(take(1)).subscribe();
     }
@@ -71,9 +89,9 @@ export class CartOverviewPageComponent implements OnInit {
     }
 
     onCheckout(): void {
-        if (this.cartItems().length === 0) return;
+        if (this.cartItems().length === 0 || !this.isAddressComplete()) return;
 
-        const payload = toCreateOrderDto(this.cartItems());
+        const payload = toCreateOrderDto(this.cartItems(), this.addressForm);
         if (!payload) return;
 
         this.isSubmitting.set(true);

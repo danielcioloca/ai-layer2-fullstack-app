@@ -36,6 +36,9 @@ public class OrderService {
 
     @Transactional
     public Order createOrder(Order order, String email) {
+        if (order.getAddress() == null) {
+            throw new IllegalArgumentException("Order address is required");
+        }
         resolveUser(order, email);
         Set<OrderDetail> orderDetails = mergeDuplicateProducts(order.getOrderDetails());
         Map<UUID, Integer> quantityByProduct = orderDetails.stream()
