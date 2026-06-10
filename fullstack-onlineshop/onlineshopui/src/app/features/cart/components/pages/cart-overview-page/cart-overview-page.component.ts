@@ -6,7 +6,9 @@ import {
     inject,
     signal
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { take } from 'rxjs';
 import { CartService } from '../../../services/cart.service';
 import { ProductService } from '../../../../products/services/product.service';
@@ -16,6 +18,7 @@ import { CartItemRowComponent } from '../../views/cart-item-row/cart-item-row.co
 import { CartSummaryComponent } from '../../views/cart-summary/cart-summary.component';
 import { AppNavRoutes } from '../../../../../core/config/constants/navigation.constants';
 import { NotificationsService } from '../../../../../core/services/notifications.service';
+import { AddressDto } from '../../../../../core/types/dtos/location.dto';
 import {
     buildProductsById,
     calculateCartSubtotal,
@@ -24,7 +27,7 @@ import {
 
 @Component({
     selector: 'app-cart-overview-page',
-    imports: [SpinnerComponent, CartItemRowComponent, CartSummaryComponent, RouterLink],
+    imports: [SpinnerComponent, CartItemRowComponent, CartSummaryComponent, RouterLink, ReactiveFormsModule],
     templateUrl: './cart-overview-page.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -34,6 +37,7 @@ export class CartOverviewPageComponent implements OnInit {
     private readonly ordersService = inject(OrdersService);
     private readonly router = inject(Router);
     private readonly notificationsService = inject(NotificationsService);
+    private readonly fb = inject(FormBuilder);
 
     readonly cartItems = this.cartService.items;
     readonly products = this.productService.products;
@@ -54,6 +58,30 @@ export class CartOverviewPageComponent implements OnInit {
 
     readonly itemCount = this.cartService.totalItems;
 
+    readonly addressForm: FormGroup = this.fb.group({
+        country: ['', [Validators.required]],
+        city: ['', [Validators.required]],
+        county: ['', [Validators.required]],
+        streetAddress: ['', [Validators.required]]
+    });
+
+    private readonly addressValue = signal(this.addressForm.value);
+
+    readonly isAddressComplete = computed(() => {
+        const v = this.addressValue();
+        return this.addressForm.valid &&
+               v.country?.trim() !== '' &&
+               v.city?.trim() !== '' &&
+               v.county?.trim() !== '' &&
+               v.streetAddress?.trim() !== '';
+    });
+
+    constructor() {
+        this.addressForm.valueChanges
+            .pipe(takeUntilDestroyed())
+            .subscribe(v => this.addressValue.set(v));
+    }
+
     ngOnInit(): void {
         this.productService.loadAll().pipe(take(1)).subscribe();
     }
@@ -71,18 +99,20 @@ export class CartOverviewPageComponent implements OnInit {
     }
 
     onCheckout(): void {
-        if (this.cartItems().length === 0) return;
+        if (this.cartItems().length === 0 || !this.isAddressComplete()) return;
 
-        const payload = toCreateOrderDto(this.cartItems());
+        const payload = toCreateOrderDto(this.cartItems(), this.addressForm.value as AddressDto);
         if (!payload) return;
 
         this.isSubmitting.set(true);
+        this.addressForm.disable();
         this.ordersService
             .create(payload)
             .pipe(take(1))
             .subscribe({
                 next: () => {
                     this.isSubmitting.set(false);
+                    this.addressForm.enable();
                     this.cartService.clear();
                     this.notificationsService.notifySuccess({
                         title: 'Order placed',
@@ -101,6 +131,7 @@ export class CartOverviewPageComponent implements OnInit {
                         message: 'Please try again in a moment.'
                     });
                     this.isSubmitting.set(false);
+                    this.addressForm.enable();
                 }
             });
     }

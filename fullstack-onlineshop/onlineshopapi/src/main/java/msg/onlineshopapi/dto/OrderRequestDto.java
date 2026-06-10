@@ -1,5 +1,7 @@
 package msg.onlineshopapi.dto;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.util.List;
@@ -12,4 +14,8 @@ import java.util.List;
 public class OrderRequestDto {
 
     private List<OrderItemRequestDto> items;
+
+    @NotNull(message = "Delivery address is required")
+    @Valid
+    private AddressDto address;
 }
