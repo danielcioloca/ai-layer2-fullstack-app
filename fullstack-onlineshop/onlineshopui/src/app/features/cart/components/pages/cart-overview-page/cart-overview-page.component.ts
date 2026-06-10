@@ -6,6 +6,7 @@ import {
     inject,
     signal
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { take } from 'rxjs';
@@ -64,14 +65,22 @@ export class CartOverviewPageComponent implements OnInit {
         streetAddress: ['', [Validators.required]]
     });
 
+    private readonly addressValue = signal(this.addressForm.value);
+
     readonly isAddressComplete = computed(() => {
-        const form = this.addressForm;
-        return form.valid &&
-               form.value.country?.trim() !== '' &&
-               form.value.city?.trim() !== '' &&
-               form.value.county?.trim() !== '' &&
-               form.value.streetAddress?.trim() !== '';
+        const v = this.addressValue();
+        return this.addressForm.valid &&
+               v.country?.trim() !== '' &&
+               v.city?.trim() !== '' &&
+               v.county?.trim() !== '' &&
+               v.streetAddress?.trim() !== '';
     });
+
+    constructor() {
+        this.addressForm.valueChanges
+            .pipe(takeUntilDestroyed())
+            .subscribe(v => this.addressValue.set(v));
+    }
 
     ngOnInit(): void {
         this.productService.loadAll().pipe(take(1)).subscribe();
@@ -96,12 +105,14 @@ export class CartOverviewPageComponent implements OnInit {
         if (!payload) return;
 
         this.isSubmitting.set(true);
+        this.addressForm.disable();
         this.ordersService
             .create(payload)
             .pipe(take(1))
             .subscribe({
                 next: () => {
                     this.isSubmitting.set(false);
+                    this.addressForm.enable();
                     this.cartService.clear();
                     this.notificationsService.notifySuccess({
                         title: 'Order placed',
@@ -120,6 +131,7 @@ export class CartOverviewPageComponent implements OnInit {
                         message: 'Please try again in a moment.'
                     });
                     this.isSubmitting.set(false);
+                    this.addressForm.enable();
                 }
             });
     }
