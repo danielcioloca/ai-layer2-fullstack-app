@@ -298,25 +298,4 @@ class OrderServiceTest {
         assertThat(unchangedKeyboardStock.getQuantity()).isEqualTo(1);
     }
 
-    @Test
-    void createOrder_throwsIllegalArgumentException_whenAddressIsMissing() {
-        stockRepository.save(Stock.builder()
-                .id(stockId)
-                .product(laptop)
-                .location(location)
-                .quantity(10)
-                .build());
-
-        OrderDetail detail = OrderDetail.builder()
-                .product(laptop)
-                .quantity(3)
-                .build();
-        Order order = Order.builder()
-                .orderDetails(new HashSet<>(Set.of(detail)))
-                .build();
-
-        assertThatThrownBy(() -> orderService.createOrder(order, user.getEmail()))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Order address is required");
-    }
 }

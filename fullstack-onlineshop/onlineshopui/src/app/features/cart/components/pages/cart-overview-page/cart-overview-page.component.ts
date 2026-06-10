@@ -7,7 +7,7 @@ import {
     signal
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { take } from 'rxjs';
 import { CartService } from '../../../services/cart.service';
 import { ProductService } from '../../../../products/services/product.service';
@@ -26,7 +26,7 @@ import {
 
 @Component({
     selector: 'app-cart-overview-page',
-    imports: [SpinnerComponent, CartItemRowComponent, CartSummaryComponent, RouterLink, FormsModule],
+    imports: [SpinnerComponent, CartItemRowComponent, CartSummaryComponent, RouterLink, ReactiveFormsModule],
     templateUrl: './cart-overview-page.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -36,6 +36,7 @@ export class CartOverviewPageComponent implements OnInit {
     private readonly ordersService = inject(OrdersService);
     private readonly router = inject(Router);
     private readonly notificationsService = inject(NotificationsService);
+    private readonly fb = inject(FormBuilder);
 
     readonly cartItems = this.cartService.items;
     readonly products = this.productService.products;
@@ -56,21 +57,21 @@ export class CartOverviewPageComponent implements OnInit {
 
     readonly itemCount = this.cartService.totalItems;
 
-    addressForm: AddressDto = {
-        country: '',
-        city: '',
-        county: '',
-        streetAddress: ''
-    };
+    readonly addressForm: FormGroup = this.fb.group({
+        country: ['', [Validators.required]],
+        city: ['', [Validators.required]],
+        county: ['', [Validators.required]],
+        streetAddress: ['', [Validators.required]]
+    });
 
-    isAddressComplete(): boolean {
-        return (
-            this.addressForm.country.trim() !== '' &&
-            this.addressForm.city.trim() !== '' &&
-            this.addressForm.county.trim() !== '' &&
-            this.addressForm.streetAddress.trim() !== ''
-        );
-    }
+    readonly isAddressComplete = computed(() => {
+        const form = this.addressForm;
+        return form.valid &&
+               form.value.country?.trim() !== '' &&
+               form.value.city?.trim() !== '' &&
+               form.value.county?.trim() !== '' &&
+               form.value.streetAddress?.trim() !== '';
+    });
 
     ngOnInit(): void {
         this.productService.loadAll().pipe(take(1)).subscribe();
@@ -91,7 +92,7 @@ export class CartOverviewPageComponent implements OnInit {
     onCheckout(): void {
         if (this.cartItems().length === 0 || !this.isAddressComplete()) return;
 
-        const payload = toCreateOrderDto(this.cartItems(), this.addressForm);
+        const payload = toCreateOrderDto(this.cartItems(), this.addressForm.value as AddressDto);
         if (!payload) return;
 
         this.isSubmitting.set(true);

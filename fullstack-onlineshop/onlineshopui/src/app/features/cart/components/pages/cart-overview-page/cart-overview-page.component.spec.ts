@@ -169,10 +169,12 @@ describe('CartOverviewPageComponent', () => {
         it('should not proceed when cart is empty', () => {
             // Prepare
             cartServiceMock.items.set([]);
-            component.addressForm.country = 'Romania';
-            component.addressForm.city = 'Cluj-Napoca';
-            component.addressForm.county = 'Cluj';
-            component.addressForm.streetAddress = 'Str. Test 123';
+            component.addressForm.patchValue({
+                country: 'Romania',
+                city: 'Cluj-Napoca',
+                county: 'Cluj',
+                streetAddress: 'Str. Test 123'
+            });
 
             // Action
             component.onCheckout();
@@ -184,10 +186,12 @@ describe('CartOverviewPageComponent', () => {
         it('should not proceed when address is incomplete', () => {
             // Prepare
             fixture.detectChanges();
-            component.addressForm.country = 'Romania';
-            component.addressForm.city = '';
-            component.addressForm.county = '';
-            component.addressForm.streetAddress = '';
+            component.addressForm.patchValue({
+                country: 'Romania',
+                city: '',
+                county: '',
+                streetAddress: ''
+            });
 
             // Action
             component.onCheckout();
@@ -199,10 +203,12 @@ describe('CartOverviewPageComponent', () => {
         it('should create order and navigate to orders on success', () => {
             // Prepare
             fixture.detectChanges();
-            component.addressForm.country = 'Romania';
-            component.addressForm.city = 'Cluj-Napoca';
-            component.addressForm.county = 'Cluj';
-            component.addressForm.streetAddress = 'Str. Test 123';
+            component.addressForm.patchValue({
+                country: 'Romania',
+                city: 'Cluj-Napoca',
+                county: 'Cluj',
+                streetAddress: 'Str. Test 123'
+            });
 
             // Action
             component.onCheckout();
@@ -229,10 +235,12 @@ describe('CartOverviewPageComponent', () => {
             // Prepare
             ordersServiceMock.create.mockReturnValue(throwError(() => new Error('Failed')));
             fixture.detectChanges();
-            component.addressForm.country = 'Romania';
-            component.addressForm.city = 'Cluj-Napoca';
-            component.addressForm.county = 'Cluj';
-            component.addressForm.streetAddress = 'Str. Test 123';
+            component.addressForm.patchValue({
+                country: 'Romania',
+                city: 'Cluj-Napoca',
+                county: 'Cluj',
+                streetAddress: 'Str. Test 123'
+            });
 
             // Action
             component.onCheckout();
@@ -286,12 +294,12 @@ describe('CartOverviewPageComponent', () => {
     describe('address validation', () => {
         it('should return false when all address fields are empty', () => {
             // Prepare
-            component.addressForm = {
+            component.addressForm.patchValue({
                 country: '',
                 city: '',
                 county: '',
                 streetAddress: ''
-            };
+            });
 
             // Action & Verify
             expect(component.isAddressComplete()).toBe(false);
@@ -299,12 +307,12 @@ describe('CartOverviewPageComponent', () => {
 
         it('should return false when some address fields are empty', () => {
             // Prepare
-            component.addressForm = {
+            component.addressForm.patchValue({
                 country: 'Romania',
                 city: 'Cluj-Napoca',
                 county: '',
                 streetAddress: ''
-            };
+            });
 
             // Action & Verify
             expect(component.isAddressComplete()).toBe(false);
@@ -312,12 +320,12 @@ describe('CartOverviewPageComponent', () => {
 
         it('should return false when address fields contain only whitespace', () => {
             // Prepare
-            component.addressForm = {
+            component.addressForm.patchValue({
                 country: '   ',
                 city: 'Cluj-Napoca',
                 county: 'Cluj',
                 streetAddress: 'Str. Test 123'
-            };
+            });
 
             // Action & Verify
             expect(component.isAddressComplete()).toBe(false);
@@ -325,12 +333,12 @@ describe('CartOverviewPageComponent', () => {
 
         it('should return true when all address fields are filled', () => {
             // Prepare
-            component.addressForm = {
+            component.addressForm.patchValue({
                 country: 'Romania',
                 city: 'Cluj-Napoca',
                 county: 'Cluj',
                 streetAddress: 'Str. Test 123'
-            };
+            });
 
             // Action & Verify
             expect(component.isAddressComplete()).toBe(true);
