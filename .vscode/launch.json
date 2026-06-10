@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-OnlineShopApiApplication<onlineshopapi>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "msg.onlineshopapi.OnlineShopApiApplication",
+            "projectName": "onlineshopapi",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

@@ -1,0 +1,1 @@
+Cart view displays the added Wireless Headphones (quantity: 1, unit price: $149.99, line total: $149.99). Order Summary shows 1 item with subtotal $149.99. Options include quantity adjustment, remove item, place order, and clear cart buttons.

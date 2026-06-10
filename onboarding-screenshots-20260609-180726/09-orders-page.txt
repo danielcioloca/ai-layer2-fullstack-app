@@ -1,0 +1,1 @@
+Orders overview page displays all orders for the logged-in user. Three orders are shown: two historical orders from seed data and the newly created order (bottom) with Wireless Headphones. Each order card shows order ID, timestamp, item count, total amount, and a "View Details" button.

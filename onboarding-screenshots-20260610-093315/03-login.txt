@@ -1,0 +1,1 @@
+After successful registration, user is redirected to login page. Login form is filled with the newly created test user credentials and ready to sign in.

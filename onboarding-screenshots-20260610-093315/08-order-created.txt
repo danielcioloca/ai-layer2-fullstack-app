@@ -1,0 +1,1 @@
+Order successfully created! A confirmation modal displays "ORDER PLACED - Your order is being processed." The page automatically navigated to the Orders overview page.

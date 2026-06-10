@@ -1,0 +1,1 @@
+Successfully added Wireless Headphones to cart. A confirmation modal displays "ADDED TO CART - Wireless Headphones was added to your cart" with a Close button.

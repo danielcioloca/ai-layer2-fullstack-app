@@ -1,0 +1,1 @@
+Registration form filled with new test user credentials (onboarduser2@example.com). The form includes fields for email, first name, last name, and password. The Create Account button is now enabled.
